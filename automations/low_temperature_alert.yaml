@@ -1,6 +1,19 @@
+# Low Temperature Alert
+#
+# Notifies both phones, then pulses every light that is currently on so the
+# alert is also visible in the apartment.
+#
+# The pulse goes 100% <-> 1% three times and then restores the snapshot. It
+# never turns a light OFF on purpose: an off would release the manual holds
+# (wohnzimmer_manual_override releases when the room goes fully dark,
+# durchgangszimmer_manual_override when both ceiling lamps go off). Automation
+# calls carry no context user_id, so the pulse cannot ENGAGE a hold either.
+# Switches (desklamp, afrika_stehlampe) cannot dim and are left alone.
+# If no light is on, only the notification is sent.
+#
 id: low_temperature_alert
 alias: Low Temperature Alert
-description: Notify when room temperature drops below 15°C
+description: Notify and pulse the lit lights when the Wohnzimmer drops below 15°C or the Bad below 16°C
 triggers:
   - entity_id: sensor.wohnzimmersensor_temperature
     below: 15
@@ -9,7 +22,7 @@ triggers:
     for:
       minutes: 5
   - entity_id: sensor.badsensor_temperature
-    below: 15
+    below: 16
     trigger: numeric_state
     id: Bad
     for:
@@ -24,4 +37,38 @@ actions:
     data:
       title: "Temperatur Warnung"
       message: "{{ trigger.id }} ist bei {{ trigger.to_state.state | round(1) }}°C"
+  - variables:
+      lit_lights: >
+        {{ states.light | selectattr('state', 'eq', 'on')
+           | map(attribute='entity_id') | list }}
+  - if:
+      - condition: template
+        value_template: "{{ lit_lights | count > 0 }}"
+    then:
+      - service: scene.create
+        data:
+          scene_id: low_temp_alert_restore
+          snapshot_entities: "{{ lit_lights }}"
+      - repeat:
+          count: 3
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: "{{ lit_lights }}"
+              data:
+                brightness_pct: 100
+                transition: 0
+            - delay:
+                milliseconds: 700
+            - service: light.turn_on
+              target:
+                entity_id: "{{ lit_lights }}"
+              data:
+                brightness_pct: 1
+                transition: 0
+            - delay:
+                milliseconds: 700
+      - service: scene.turn_on
+        target:
+          entity_id: scene.low_temp_alert_restore
 mode: single
