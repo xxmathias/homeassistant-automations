@@ -79,6 +79,10 @@ actions:
                   - condition: state
                     entity_id: binary_sensor.praesenzsensor_presence
                     state: "off"
+                  # Kitchen manual hold: never touch a hand-set kitchen (kueche_manual_override)
+                  - condition: state
+                    entity_id: input_boolean.kueche_keep_on
+                    state: "off"
                   - condition: template
                     value_template: >
                       {% set k = state_attr('light.kuchenlampe', 'brightness')|int(0) %}
@@ -181,9 +185,12 @@ actions:
                       entity_id: light.durchgangszimmer2
                     data:
                       transition: 1
-          # Turn off kitchen if no presence
+          # Turn off kitchen if no presence (unless a hand-set kitchen is held)
           - choose:
               - conditions:
+                  - condition: state
+                    entity_id: input_boolean.kueche_keep_on
+                    state: "off"
                   - condition: state
                     entity_id: binary_sensor.praesenzsensor_presence
                     state: "off"

@@ -45,9 +45,13 @@ actions:
               area_id: entrance
             data:
               transition: 3
-  # Check and fix kitchen
+  # Check and fix kitchen (skipped while a hand-set kitchen is held, see
+  # kueche_manual_override — that automation has its own 30-min release)
   - choose:
       - conditions:
+          - condition: state
+            entity_id: input_boolean.kueche_keep_on
+            state: "off"
           - condition: state
             entity_id: binary_sensor.praesenzsensor_presence
             state: "off"

@@ -69,6 +69,9 @@ actions:
           - condition: state
             entity_id: binary_sensor.praesenzsensor_presence
             state: "on"
+          - condition: state
+            entity_id: input_boolean.kueche_keep_on
+            state: "off"
           # Same gate as kueche_on_presence (35 lux / sun < 0°). Without it this
           # branch fired on the bare sun < 3° trigger and lit the kitchen while it
           # was still bright.

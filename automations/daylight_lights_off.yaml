@@ -35,7 +35,6 @@ actions:
       area_id:
         - schlafzimmer
         - entrance
-        - kuche
     data:
       transition: 2
   - service: switch.turn_off
@@ -43,7 +42,20 @@ actions:
       area_id:
         - schlafzimmer
         - entrance
-        - kuche
+  # Küche: skip while a hand-set kitchen is held (see kueche_manual_override)
+  - if:
+      - condition: state
+        entity_id: input_boolean.kueche_keep_on
+        state: "off"
+    then:
+      - service: light.turn_off
+        target:
+          area_id: kuche
+        data:
+          transition: 2
+      - service: switch.turn_off
+        target:
+          area_id: kuche
   # Wohnzimmer: skip entirely while a hand-set brightness is being held
   # (see wohnzimmer_manual_override). Without this, a partly cloudy day re-crosses
   # the 50-lux threshold and stomps a level you just set by hand.
