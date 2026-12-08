@@ -1,0 +1,52 @@
+# Sonos: pause when a room has been empty for a long time
+#
+# Küche (binary_sensor.praesenzsensor_presence) and Wohnzimmer
+# (binary_sensor.praesenzsensor3_presence): presence off for 30 min -> stop the
+# music in that room.
+#
+# 30 min, not shorter: the FP1E sensors lose a person who sits or stands still
+# after ~70 s (seen 2026-12-04), so a short timeout would pause music you are
+# listening to. Presence comes back on the next small movement, which resets the
+# 30 min.
+#
+# Grouped speakers ("Beide" on the dashboard): pausing one member pauses the
+# whole group, which would also stop the music in the room you are in. So a
+# grouped speaker only LEAVES the group (media_player.unjoin), and the other
+# room keeps playing. If that room is empty too, its own 30-min trigger pauses it.
+#
+id: sonos_pause_on_absence
+alias: Sonos pause on absence
+description: Pause (or ungroup) a room's Sonos after 30 min without presence
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.praesenzsensor_presence
+    to: "off"
+    for:
+      minutes: 30
+    id: kueche
+  - trigger: state
+    entity_id: binary_sensor.praesenzsensor3_presence
+    to: "off"
+    for:
+      minutes: 30
+    id: wohnzimmer
+variables:
+  speaker: >
+    {{ 'media_player.sonos_kueche' if trigger.id == 'kueche'
+       else 'media_player.sonos_wohnzimmer' }}
+conditions:
+  - condition: template
+    value_template: "{{ is_state(speaker, 'playing') }}"
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ (state_attr(speaker, 'group_members') or []) | length > 1 }}"
+    then:
+      - action: media_player.unjoin
+        target:
+          entity_id: "{{ speaker }}"
+    else:
+      - action: media_player.media_pause
+        target:
+          entity_id: "{{ speaker }}"
+mode: queued

@@ -1,0 +1,79 @@
+# Sonos room modes for the dashboard buttons "Beide", "Nur Wohnzimmer", "Nur Küche".
+#
+# Why scripts, not plain join/unjoin on the buttons: the plain calls stopped the music.
+#   - join: the members follow the LEADER's source. "Beide" with the Wohnzimmer as
+#     a fixed leader made a playing Küche follow an idle Wohnzimmer -> silence.
+#   - unjoin on a speaker that is already alone makes it a new empty group -> it
+#     stops. "Nur Wohnzimmer" while only the Küche played did exactly that.
+# These scripts pick the speaker that plays as the leader. To move the music to
+# the other room, they first group the speakers, then remove the old room.
+# A Sonos coordinator that leaves its group hands the music on to the remaining
+# speaker.
+
+sonos_beide:
+  alias: Sonos beide
+  description: Both speakers play the same music (the one that plays now leads)
+  mode: single
+  sequence:
+    - variables:
+        w: media_player.sonos_wohnzimmer
+        k: media_player.sonos_kueche
+        leader: "{{ k if (is_state(k, 'playing') and not is_state(w, 'playing')) else w }}"
+        member: "{{ w if leader == k else k }}"
+    - action: media_player.join
+      target:
+        entity_id: "{{ leader }}"
+      data:
+        group_members:
+          - "{{ member }}"
+
+sonos_nur:
+  alias: Sonos nur ein Raum
+  description: Only one room plays; the music moves there if it plays in the other room
+  mode: single
+  fields:
+    room:
+      description: wohnzimmer or kueche
+      example: wohnzimmer
+      required: true
+      selector:
+        select:
+          options:
+            - wohnzimmer
+            - kueche
+  sequence:
+    - variables:
+        keep: "{{ 'media_player.sonos_kueche' if room == 'kueche' else 'media_player.sonos_wohnzimmer' }}"
+        other: "{{ 'media_player.sonos_wohnzimmer' if room == 'kueche' else 'media_player.sonos_kueche' }}"
+        grouped: "{{ other in (state_attr(keep, 'group_members') or []) }}"
+    - choose:
+        # Grouped: remove the other room. Its music continues in `keep`.
+        - conditions: "{{ grouped }}"
+          sequence:
+            - action: media_player.unjoin
+              target:
+                entity_id: "{{ other }}"
+        # Alone and `keep` plays: stop the other room if it plays its own music.
+        - conditions: "{{ is_state(keep, 'playing') }}"
+          sequence:
+            - if: "{{ is_state(other, 'playing') }}"
+              then:
+                - action: media_player.media_pause
+                  target:
+                    entity_id: "{{ other }}"
+        # Only the other room plays: move the music to `keep`.
+        - conditions: "{{ is_state(other, 'playing') }}"
+          sequence:
+            - action: media_player.join
+              target:
+                entity_id: "{{ other }}"
+              data:
+                group_members:
+                  - "{{ keep }}"
+            - wait_template: "{{ keep in (state_attr(other, 'group_members') or []) }}"
+              timeout: 5
+            - delay:
+                seconds: 1
+            - action: media_player.unjoin
+              target:
+                entity_id: "{{ other }}"

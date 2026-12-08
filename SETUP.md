@@ -70,3 +70,13 @@ Layout top-to-bottom: Wohnzimmer → Durchgangszimmer + Kitchen → Entrance + K
 - **`switch.turn_off` sweeps over `kuche` also hit the Kitchen Adaptive Lighting switches** — the area has no switch-driven lamp, so `daylight_lights_off`, `script.turn_off_all` (which the Tuya remote now calls) turning switches off there only ever touches the Adaptive Lighting controls. Long-standing behaviour, left as-is; worth knowing if AL for the kitchen ever seems to disable itself.
 - **The `<= 62` pathway-brightness guard now takes the max of both kitchen lamps** — they are always set together, so `[kuchenlampe, billy]|max` is the pathway test. Keying it on one lamp would strand the other.
 - **Pathway automations never dim the kitchen** — their turn-ons only run when `[kuchenlampe, billy]|max` is at or below the pathway level (`<= 52` day, `<= 22` night; `<= 62` would let the 60% night presence level through). Without this, leaving the kitchen and triggering a PIR dropped it from full to pathway level within seconds, and the `<= 62` turn-off guard then cut its 4-min grace to about 60s.
+
+## Sonos
+
+Two Sonos One SL, separate rooms (not a stereo pair): `media_player.sonos_wohnzimmer` (192.168.1.70) and `media_player.sonos_kueche` (192.168.1.71), fixed by Pi-hole DHCP reservations.
+
+- **Grouping:** dashboard buttons call `script.sonos_beide` and `script.sonos_nur` (field `room`), in `scripts/sonos_modes.yaml`. Plain join/unjoin stopped the music: members follow the leader's source, and `unjoin` on a lone speaker stops it. The scripts make the playing speaker the leader, and "Nur X" moves the music to X (join, then unjoin the old room). Active state comes from UI template helpers `binary_sensor.sonos_beide_aktiv`, `binary_sensor.sonos_nur_wohnzimmer_aktiv`, `binary_sensor.sonos_nur_kuche_aktiv`.
+- **`sonos_pause_on_absence`:** room presence off 30 min -> pause that speaker. If it is grouped it only `unjoin`s, because pausing a group member pauses the whole group. 30 min because the FP1E sensors drop a still person after ~70 s.
+- **`sonos_pause_when_away`:** both phone trackers `not_home` for 5 min -> pause what plays. Not `person.home`: it bundles all trackers.
+- **`bedtime_mode`:** pauses both speakers that play.
+- Pause only a speaker that is `playing`: `media_pause` on an idle Sonos can raise an error and stop the run.

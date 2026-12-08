@@ -24,6 +24,21 @@ bedtime_mode:
         entity_id:
           - switch.box_left
           - switch.box_right
+    # Sonos: pause both speakers (only the ones that play — media_pause on an idle
+    # Sonos can raise an error and would stop the script before the bedroom lights).
+    - repeat:
+        for_each:
+          - media_player.sonos_wohnzimmer
+          - media_player.sonos_kueche
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_state(repeat.item, 'playing') }}"
+            then:
+              - action: media_player.media_pause
+                target:
+                  entity_id: "{{ repeat.item }}"
+                continue_on_error: true
     - action: light.turn_on
       data:
         transition: 2

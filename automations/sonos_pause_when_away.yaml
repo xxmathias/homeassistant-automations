@@ -1,0 +1,41 @@
+# Sonos: pause all speakers when both phones have left home
+#
+# Uses the two phone trackers directly. person.home bundles every tracker and
+# does not mean "everybody is away", so it is not usable here.
+# 5 min `for:` filters short GPS jumps.
+#
+id: sonos_pause_when_away
+alias: Sonos pause when away
+description: Pause both Sonos when both phones are away for 5 min
+triggers:
+  - trigger: state
+    entity_id:
+      - device_tracker.pixel_9_pro
+      - device_tracker.pixel_9_sandra
+    to: not_home
+    for:
+      minutes: 5
+conditions:
+  - condition: state
+    entity_id: device_tracker.pixel_9_pro
+    state: not_home
+  - condition: state
+    entity_id: device_tracker.pixel_9_sandra
+    state: not_home
+actions:
+  # Only pause speakers that play: media_pause on an idle Sonos can raise an error
+  # and stop the run before the second speaker.
+  - repeat:
+      for_each:
+        - media_player.sonos_wohnzimmer
+        - media_player.sonos_kueche
+      sequence:
+        - if:
+            - condition: template
+              value_template: "{{ is_state(repeat.item, 'playing') }}"
+          then:
+            - action: media_player.media_pause
+              target:
+                entity_id: "{{ repeat.item }}"
+              continue_on_error: true
+mode: single
