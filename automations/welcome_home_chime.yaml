@@ -75,6 +75,6 @@ actions:
       media_content_type: music
       announce: true
       extra:
-        volume: 0.15
+        volume: 0.22
     continue_on_error: true
 mode: single

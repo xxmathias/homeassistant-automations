@@ -54,7 +54,7 @@ bedtime_mode:
         media_content_type: music
         announce: true
         extra:
-          volume: 0.08
+          volume: 0.14
       continue_on_error: true
     - action: light.turn_on
       data:
