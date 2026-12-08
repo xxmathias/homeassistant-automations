@@ -1,4 +1,5 @@
-# Sonos room modes for the dashboard buttons "Beide", "Nur Wohnzimmer", "Nur Küche".
+# Sonos room modes. The dashboard has one toggle button "Beide" (script.sonos_beide).
+# script.sonos_nur (move the music to one room) is kept for automations / voice.
 #
 # Why scripts, not plain join/unjoin on the buttons: the plain calls stopped the music.
 #   - join: the members follow the LEADER's source. "Beide" with the Wohnzimmer as
@@ -12,20 +13,32 @@
 
 sonos_beide:
   alias: Sonos beide
-  description: Both speakers play the same music (the one that plays now leads)
+  description: Toggle - group both speakers (the one that plays now leads), or ungroup them again
   mode: single
   sequence:
     - variables:
         w: media_player.sonos_wohnzimmer
         k: media_player.sonos_kueche
+        grouped: "{{ k in (state_attr(w, 'group_members') or []) or w in (state_attr(k, 'group_members') or []) }}"
         leader: "{{ k if (is_state(k, 'playing') and not is_state(w, 'playing')) else w }}"
         member: "{{ w if leader == k else k }}"
-    - action: media_player.join
-      target:
-        entity_id: "{{ leader }}"
-      data:
-        group_members:
-          - "{{ member }}"
+    - if: "{{ grouped }}"
+      then:
+        # Ungroup: remove the non-leader. The leader (group_members[0]) keeps
+        # playing; the removed speaker stops.
+        - action: media_player.unjoin
+          target:
+            entity_id: >
+              {% set g = state_attr(w, 'group_members') or [] %}
+              {% set g = g if g | length > 1 else (state_attr(k, 'group_members') or []) %}
+              {{ g[1] }}
+      else:
+        - action: media_player.join
+          target:
+            entity_id: "{{ leader }}"
+          data:
+            group_members:
+              - "{{ member }}"
 
 sonos_nur:
   alias: Sonos nur ein Raum
