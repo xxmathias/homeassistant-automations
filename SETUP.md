@@ -79,5 +79,5 @@ Two Sonos One SL, separate rooms (not a stereo pair): `media_player.sonos_wohnzi
 - **`sonos_pause_on_absence`:** room presence off 30 min -> pause that speaker. If it is grouped it only `unjoin`s, because pausing a group member pauses the whole group. 30 min because the FP1E sensors drop a still person after ~70 s.
 - **`sonos_pause_when_away`:** both phone trackers `not_home` for 5 min -> pause what plays. Not `person.home`: it bundles all trackers.
 - **`bedtime_mode`:** pauses both speakers that play, then the good-night chime.
-- **`welcome_home_chime`:** original chime (`assets/willkommen.mp3`) on both speakers when a phone turned `home` < 15 min ago + entrance motion (bewegungssensor1) + no presence in the three mmWave rooms for 10 min; 07:00-22:30, once per 30 min. The phone trackers flap home/away while you are at home, so the quiet-flat check is required.
+- **`welcome_home_chime`:** original chime (`assets/willkommen.mp3`, 30 %) on both speakers when a phone turned `home` < 15 min ago + entrance motion (bewegungssensor1) + no presence in the three mmWave rooms for 10 min; 07:00-22:30, once per 30 min. The phone trackers flap home/away while you are at home, so the quiet-flat check is required.
 - Pause only a speaker that is `playing`: `media_pause` on an idle Sonos can raise an error and stop the run.
