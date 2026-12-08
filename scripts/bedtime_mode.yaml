@@ -2,6 +2,12 @@ bedtime_mode:
   alias: Bedtime Mode
   description: Turn off all lights except bedroom and prepare for sleep
   sequence:
+    # Night mode for the rest of the night, also before 22:30: every night
+    # window in the automations reads "22:30-07:00 (06:00) OR
+    # input_boolean.nachtmodus_erzwungen". nachtmodus_reset clears it at 06:00.
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.nachtmodus_erzwungen
     - action: light.turn_off
       data:
         transition: 2

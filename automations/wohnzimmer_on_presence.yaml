@@ -45,9 +45,14 @@ actions:
         state: "off"
       - condition: not
         conditions:
-          - condition: time
-            after: "22:30:00"
-            before: "06:00:00"
+          - condition: or  # night window, or forced by "Schlafen"
+            conditions:
+              - condition: time
+                after: "22:30:00"
+                before: "06:00:00"
+              - condition: state
+                entity_id: input_boolean.nachtmodus_erzwungen
+                state: "on"
       - condition: or
         conditions:
           - condition: numeric_state
@@ -66,9 +71,14 @@ actions:
       - conditions:
           - condition: trigger
             id: an
-          - condition: time
-            after: "22:30:00"
-            before: "06:00:00"
+          - condition: or  # night window, or forced by "Schlafen"
+            conditions:
+              - condition: time
+                after: "22:30:00"
+                before: "06:00:00"
+              - condition: state
+                entity_id: input_boolean.nachtmodus_erzwungen
+                state: "on"
           # Skip if a hand-set brightness is being held (see wohnzimmer_manual_override)
           - condition: state
             entity_id: input_boolean.wohnzimmer_keep_on
@@ -144,9 +154,14 @@ actions:
           - condition: state
             entity_id: input_boolean.wohnzimmer_keep_on
             state: "off"
-          - condition: time
-            after: "22:30:00"
-            before: "06:00:00"
+          - condition: or  # night window, or forced by "Schlafen"
+            conditions:
+              - condition: time
+                after: "22:30:00"
+                before: "06:00:00"
+              - condition: state
+                entity_id: input_boolean.nachtmodus_erzwungen
+                state: "on"
         sequence:
           # Night grace: 1 min (shortened from 3 — at night the room should go
           # dark quickly once presence clears)

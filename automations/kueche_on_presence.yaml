@@ -82,7 +82,7 @@ actions:
           - variables:
               kitchen_pct: >
                 {% set t = now().strftime('%H:%M') %}
-                {{ 60 if (t >= '22:30' or t < '07:00') else 100 }}
+                {{ 60 if (t >= '22:30' or t < '07:00' or is_state('input_boolean.nachtmodus_erzwungen', 'on')) else 100 }}
           # Billy first, kuchenlampe 1s later (sequential — the warm table lamp
           # leads, the ceiling light follows)
           - service: light.turn_on
@@ -127,9 +127,14 @@ actions:
           # also switched on billy at 50% when only the kuchenlampe was lit.
           - choose:
               - conditions:
-                  - condition: time
-                    after: "22:30:00"
-                    before: "07:00:00"
+                  - condition: or  # night window, or forced by "Schlafen"
+                    conditions:
+                      - condition: time
+                        after: "22:30:00"
+                        before: "07:00:00"
+                      - condition: state
+                        entity_id: input_boolean.nachtmodus_erzwungen
+                        state: "on"
                 sequence:
                   # Ceiling light off first, billy 1s later
                   - service: light.turn_off

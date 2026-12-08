@@ -48,6 +48,9 @@ actions:
       - condition: time
         after: "07:00:00"
         before: "22:30:00"
+      - condition: state  # not after "Schlafen"
+        entity_id: input_boolean.nachtmodus_erzwungen
+        state: "off"
     then:
       - action: media_player.play_media
         target:

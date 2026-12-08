@@ -34,6 +34,9 @@ conditions:
   - condition: time
     after: "07:00:00"
     before: "22:30:00"
+  - condition: state  # not after "Schlafen"
+    entity_id: input_boolean.nachtmodus_erzwungen
+    state: "off"
   # 1. A phone came home in the last 15 min
   - condition: template
     value_template: >

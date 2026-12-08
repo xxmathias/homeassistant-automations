@@ -1,0 +1,23 @@
+# Nachtmodus reset
+#
+# input_boolean.nachtmodus_erzwungen ("forced night mode") is turned on by the
+# "Schlafen" script (bedtime_mode). While it is on, every automation behaves as
+# in its 22:30-07:00 night window (Wohnzimmer: 22:30-06:00), even before 22:30.
+# Clear it at 06:00, the earliest end of any night window, so the morning is
+# normal again. REQUIRES helper input_boolean.nachtmodus_erzwungen (UI).
+#
+id: nachtmodus_reset
+alias: Nachtmodus reset
+description: Clear the forced night mode from "Schlafen" at 06:00
+triggers:
+  - trigger: time
+    at: "06:00:00"
+conditions:
+  - condition: state
+    entity_id: input_boolean.nachtmodus_erzwungen
+    state: "on"
+actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.nachtmodus_erzwungen
+mode: single

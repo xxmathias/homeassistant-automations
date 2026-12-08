@@ -81,3 +81,10 @@ Two Sonos One SL, separate rooms (not a stereo pair): `media_player.sonos_wohnzi
 - **`bedtime_mode`:** pauses both speakers that play, then the good-night chime.
 - **`welcome_home_chime`:** original chime (`assets/willkommen.mp3`, 75 %) on both speakers when a phone turned `home` < 15 min ago + entrance motion (bewegungssensor1) + no presence in the three mmWave rooms for 10 min; 07:00-22:30, once per 30 min. The phone trackers flap home/away while you are at home, so the quiet-flat check is required.
 - Pause only a speaker that is `playing`: `media_pause` on an idle Sonos can raise an error and stop the run.
+
+## Forced night mode ("Schlafen")
+
+`bedtime_mode` turns on `input_boolean.nachtmodus_erzwungen` (UI helper). Every night window in the automations reads **"22:30–07:00 (Wohnzimmer 22:30–06:00) OR nachtmodus_erzwungen"**, and the daytime-only chimes (welcome, Bad alert) also need it off. So after "Schlafen" the whole flat behaves as at night, also before 22:30. `nachtmodus_reset` clears it at 06:00, the earliest end of any night window.
+
+- A new night window MUST be written the same way (an `or` with the helper), otherwise that room stays in day mode after "Schlafen".
+- `binary_sensor.nachtmodus` (UI template helper) only shows "22:30–07:00 or forced" for the dashboard. The automations do not use it.

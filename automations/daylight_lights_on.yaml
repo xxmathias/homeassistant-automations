@@ -22,9 +22,14 @@ conditions:
     state: "off"
   - condition: not
     conditions:
-      - condition: time
-        after: "22:30:00"
-        before: "07:00:00"
+      - condition: or  # night window, or forced by "Schlafen"
+        conditions:
+          - condition: time
+            after: "22:30:00"
+            before: "07:00:00"
+          - condition: state
+            entity_id: input_boolean.nachtmodus_erzwungen
+            state: "on"
 actions:
   # Wohnzimmer: if occupied, turn on lights
   - choose:

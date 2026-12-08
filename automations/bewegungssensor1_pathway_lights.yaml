@@ -21,9 +21,14 @@ actions:
             below: 30
           - condition: not
             conditions:
-              - condition: time
-                after: "22:30:00"
-                before: "07:00:00"
+              - condition: or  # night window, or forced by "Schlafen"
+                conditions:
+                  - condition: time
+                    after: "22:30:00"
+                    before: "07:00:00"
+                  - condition: state
+                    entity_id: input_boolean.nachtmodus_erzwungen
+                    state: "on"
         sequence:
           # Turn on entrance at full brightness
           - service: light.turn_on

@@ -41,9 +41,14 @@ conditions:
             id: presence
           - condition: not
             conditions:
-              - condition: time
-                after: "22:30:00"
-                before: "07:00:00"
+              - condition: or  # night window, or forced by "Schlafen"
+                conditions:
+                  - condition: time
+                    after: "22:30:00"
+                    before: "07:00:00"
+                  - condition: state
+                    entity_id: input_boolean.nachtmodus_erzwungen
+                    state: "on"
       - condition: trigger
         id:
           - absence_short
@@ -64,9 +69,14 @@ conditions:
           # Skip motion at night - handled by night_pathway_mode
           - condition: not
             conditions:
-              - condition: time
-                after: "22:30:00"
-                before: "07:00:00"
+              - condition: or  # night window, or forced by "Schlafen"
+                conditions:
+                  - condition: time
+                    after: "22:30:00"
+                    before: "07:00:00"
+                  - condition: state
+                    entity_id: input_boolean.nachtmodus_erzwungen
+                    state: "on"
 actions:
   - choose:
       # Presence/motion detected - day mode (night handled by night_pathway_mode)
@@ -77,9 +87,14 @@ actions:
               - presence
           - condition: not
             conditions:
-              - condition: time
-                after: "22:30:00"
-                before: "07:00:00"
+              - condition: or  # night window, or forced by "Schlafen"
+                conditions:
+                  - condition: time
+                    after: "22:30:00"
+                    before: "07:00:00"
+                  - condition: state
+                    entity_id: input_boolean.nachtmodus_erzwungen
+                    state: "on"
         sequence:
           # Turn on entrance at full brightness
           - service: light.turn_on
@@ -161,9 +176,14 @@ actions:
             state: "off"
           - condition: not
             conditions:
-              - condition: time
-                after: "22:30:00"
-                before: "07:00:00"
+              - condition: or  # night window, or forced by "Schlafen"
+                conditions:
+                  - condition: time
+                    after: "22:30:00"
+                    before: "07:00:00"
+                  - condition: state
+                    entity_id: input_boolean.nachtmodus_erzwungen
+                    state: "on"
         sequence:
           - condition: state
             entity_id: binary_sensor.praesenzsensor2_presence
@@ -235,9 +255,14 @@ actions:
             state: "off"
           - condition: not
             conditions:
-              - condition: time
-                after: "22:30:00"
-                before: "07:00:00"
+              - condition: or  # night window, or forced by "Schlafen"
+                conditions:
+                  - condition: time
+                    after: "22:30:00"
+                    before: "07:00:00"
+                  - condition: state
+                    entity_id: input_boolean.nachtmodus_erzwungen
+                    state: "on"
         sequence:
           - condition: state
             entity_id: binary_sensor.praesenzsensor2_presence
