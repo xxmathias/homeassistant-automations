@@ -23,4 +23,17 @@ turn_off_all:
     - action: switch.turn_off
       target:
         entity_id: switch.desklamp
+    # Release the manual holds. A script started from the dashboard runs with
+    # the caller's user_id, so the *_manual_override automations see these
+    # turn-offs as a hand-made change and ENGAGE the holds instead of
+    # releasing them (2026-12-08). Wait until the lights have reported "off"
+    # and the queued override runs are done, then clear all three.
+    - delay:
+        seconds: 5
+    - action: input_boolean.turn_off
+      target:
+        entity_id:
+          - input_boolean.wohnzimmer_keep_on
+          - input_boolean.kueche_keep_on
+          - input_boolean.durchgangszimmer_keep_on
   mode: single
