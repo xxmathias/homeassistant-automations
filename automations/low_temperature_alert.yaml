@@ -1,6 +1,6 @@
 # Low Temperature Alert
 #
-# Notifies both phones, plays a short jingle on the Sonos (Bad only, daytime, 40 %),
+# Notifies both phones, plays a short jingle on the Sonos (Bad only, daytime, 75 %),
 # then pulses every light that is currently on so the
 # alert is also visible in the apartment.
 #
@@ -59,7 +59,7 @@ actions:
           media_content_type: music
           announce: true
           extra:
-            volume: 0.40
+            volume: 0.75
         continue_on_error: true
   - variables:
       lit_lights: >
