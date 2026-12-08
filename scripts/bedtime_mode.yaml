@@ -50,7 +50,7 @@ bedtime_mode:
           - media_player.sonos_wohnzimmer
           - media_player.sonos_kueche
       data:
-        media_content_id: /local/sounds/gute_nacht.mp3
+        media_content_id: /local/sounds/gute_nacht.mp3?v=2
         media_content_type: music
         announce: true
         extra:
