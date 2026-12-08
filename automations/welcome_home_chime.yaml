@@ -1,0 +1,80 @@
+# Welcome home chime
+#
+# Plays an original "shop door" chime (assets/willkommen.mp3, served from
+# /config/www/sounds/) on both Sonos when somebody comes home. The user asked
+# for a FamilyMart-style jingle; that melody is copyrighted, so this is an
+# original one in the same spirit.
+#
+# "Comes home" needs ALL of these:
+#   1. A phone switched to `home` in the last 15 min. The phone often turns
+#      `home` before the door opens (Wi-Fi), but GPS can also lag behind, so
+#      the phone turning home is a second trigger: then the entrance motion
+#      must be at most 3 min old.
+#   2. Motion at the entrance (bewegungssensor1, PIR next to the front door).
+#   3. The flat was quiet: no presence in Wohnzimmer, Küche, Durchgangszimmer
+#      for 10 min. This stops a chime when somebody at home walks to the door
+#      while a phone reconnects to Wi-Fi.
+# Daytime only (07:00-22:30), and at most once per 30 min.
+#
+id: welcome_home_chime
+alias: Welcome home chime
+description: Chime on both Sonos when somebody arrives home
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.bewegungssensor1_occupancy
+    to: "on"
+    id: entrance
+  - trigger: state
+    entity_id:
+      - device_tracker.pixel_9_pro
+      - device_tracker.pixel_9_sandra
+    to: home
+    id: phone
+conditions:
+  - condition: time
+    after: "07:00:00"
+    before: "22:30:00"
+  # 1. A phone came home in the last 15 min
+  - condition: template
+    value_template: >
+      {% set ns = namespace(ok=false) %}
+      {% for t in ['device_tracker.pixel_9_pro', 'device_tracker.pixel_9_sandra'] %}
+        {% if is_state(t, 'home') and now() - states[t].last_changed < timedelta(minutes=15) %}
+          {% set ns.ok = true %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.ok }}
+  # 2. Entrance motion now, or at most 3 min ago when the phone triggered
+  - condition: template
+    value_template: >
+      {{ trigger.id == 'entrance'
+         or (is_state('binary_sensor.bewegungssensor1_occupancy', 'on')
+         or now() - states.binary_sensor.bewegungssensor1_occupancy.last_changed < timedelta(minutes=3)) }}
+  # 3. The flat was quiet for 10 min
+  - condition: state
+    entity_id:
+      - binary_sensor.praesenzsensor_presence
+      - binary_sensor.praesenzsensor2_presence
+      - binary_sensor.praesenzsensor3_presence
+    state: "off"
+    for:
+      minutes: 10
+  # At most once per 30 min
+  - condition: template
+    value_template: >
+      {{ this.attributes.last_triggered is none
+         or now() - this.attributes.last_triggered > timedelta(minutes=30) }}
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id:
+        - media_player.sonos_wohnzimmer
+        - media_player.sonos_kueche
+    data:
+      media_content_id: /local/sounds/willkommen.mp3?v=1
+      media_content_type: music
+      announce: true
+      extra:
+        volume: 0.15
+    continue_on_error: true
+mode: single
