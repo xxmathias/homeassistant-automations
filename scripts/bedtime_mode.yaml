@@ -39,6 +39,23 @@ bedtime_mode:
                 target:
                   entity_id: "{{ repeat.item }}"
                 continue_on_error: true
+    # Good-night chime on both speakers (3 s, three soft falling notes, generated
+    # with ffmpeg, no copyright). File: /config/www/sounds/gute_nacht.mp3 — it is
+    # served from HA, the copy in this repo is assets/gute_nacht.mp3 (upload again
+    # after a fresh install).
+    # announce: plays over the current state at its own volume, then restores it.
+    - action: media_player.play_media
+      target:
+        entity_id:
+          - media_player.sonos_wohnzimmer
+          - media_player.sonos_kueche
+      data:
+        media_content_id: /local/sounds/gute_nacht.mp3
+        media_content_type: music
+        announce: true
+        extra:
+          volume: 0.08
+      continue_on_error: true
     - action: light.turn_on
       data:
         transition: 2
