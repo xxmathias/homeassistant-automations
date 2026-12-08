@@ -1,6 +1,7 @@
 # Low Temperature Alert
 #
-# Notifies both phones, then pulses every light that is currently on so the
+# Notifies both phones, plays a short jingle on the Sonos (Bad only, daytime),
+# then pulses every light that is currently on so the
 # alert is also visible in the apartment.
 #
 # The pulse goes 100% <-> 1% three times and then restores the snapshot. It
@@ -37,6 +38,29 @@ actions:
     data:
       title: "Temperatur Warnung"
       message: "{{ trigger.id }} ist bei {{ trigger.to_state.state | round(1) }}°C"
+  # Bad only: short alert jingle on both Sonos (two rising double notes, 1.8 s,
+  # generated with ffmpeg; copy in assets/bad_kalt.mp3, served from
+  # /config/www/sounds/). Not at night (22:30-07:00), so it does not wake anybody.
+  # announce: plays over the music at its own volume, then the music continues.
+  - if:
+      - condition: template
+        value_template: "{{ trigger.id == 'Bad' }}"
+      - condition: time
+        after: "07:00:00"
+        before: "22:30:00"
+    then:
+      - action: media_player.play_media
+        target:
+          entity_id:
+            - media_player.sonos_wohnzimmer
+            - media_player.sonos_kueche
+        data:
+          media_content_id: /local/sounds/bad_kalt.mp3
+          media_content_type: music
+          announce: true
+          extra:
+            volume: 0.12
+        continue_on_error: true
   - variables:
       lit_lights: >
         {{ states.light | selectattr('state', 'eq', 'on')
