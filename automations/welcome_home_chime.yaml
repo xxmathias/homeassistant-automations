@@ -45,12 +45,13 @@ conditions:
 actions:
   # Wait for the door, unless somebody already came through it
   - if:
+      # no entrance motion now or in the last 5 min ("if" needs a "then")
       - condition: template
         value_template: >
-          {{ is_state('binary_sensor.bewegungssensor1_occupancy', 'on')
+          {{ not (is_state('binary_sensor.bewegungssensor1_occupancy', 'on')
              or now() - states.binary_sensor.bewegungssensor1_occupancy.last_changed
-                < timedelta(minutes=5) }}
-    else:
+                < timedelta(minutes=5)) }}
+    then:
       - wait_for_trigger:
           - trigger: state
             entity_id: binary_sensor.bewegungssensor1_occupancy
