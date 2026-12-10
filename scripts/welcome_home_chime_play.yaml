@@ -1,0 +1,25 @@
+welcome_home_chime_play:
+  alias: Welcome home chime (play)
+  description: >
+    Plays the welcome chime on both Sonos. Called by the welcome_home_chime
+    automation (one run per arriving phone). It stays running for 3 min after
+    the chime; mode single drops calls in that time, so two people who arrive
+    together get one chime.
+  mode: single
+  max_exceeded: silent
+  sequence:
+    - action: media_player.play_media
+      target:
+        entity_id:
+          - media_player.sonos_wohnzimmer
+          - media_player.sonos_kueche
+      data:
+        media_content_id: /local/sounds/willkommen.mp3?v=1
+        media_content_type: music
+        announce: true
+        extra:
+          volume: 0.75
+      continue_on_error: true
+    # Hold the single-mode lock: a second arrival within 3 min is dropped
+    - delay:
+        minutes: 3
